@@ -17,6 +17,7 @@ builder.Services.AddDbContextFactory<FieldDispatchDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<ClienteService>();
+builder.Services.AddScoped<TecnicoService>();
 
 var app = builder.Build();
 

@@ -1,0 +1,166 @@
+@page "/tecnicos"
+@rendermode InteractiveServer
+@using FieldDispatch.Domain.Entities
+@using FieldDispatch.Infrastructure.Services
+@inject TecnicoService TecnicoService
+
+<PageTitle>Técnicos</PageTitle>
+
+<div class="app-header">
+    <div>
+        <h1>Técnicos</h1>
+        <div class="app-header__subtitle">@(_tecnicos?.Count ?? 0) técnico(s) cadastrado(s)</div>
+    </div>
+    <a href="tecnicos/novo" class="btn btn--primary">+ Novo técnico</a>
+</div>
+
+<div class="card">
+    <div class="card__body">
+        <div class="toolbar">
+            <div class="toolbar__filters">
+                <input type="search" placeholder="Buscar por nome ou documento..."
+                       value="@_busca" @oninput="OnBuscaChanged" style="min-width:280px; padding:7px 10px; border:1px solid var(--color-border); border-radius:4px; font-size:13.5px;" />
+            </div>
+        </div>
+
+        @if (_tecnicos is null)
+        {
+            <p class="section-note">Carregando...</p>
+        }
+        else if (_tecnicos.Count == 0)
+        {
+            <div class="empty-state">Nenhum técnico encontrado.</div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Técnico</th>
+                        <th>Documento</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th class="col-actions">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tecnico in _tecnicos)
+                    {
+                        <tr>
+                            <td>
+                                <div class="stack">
+                                    <strong>@tecnico.Nome</strong>
+                                    @if (!string.IsNullOrWhiteSpace(tecnico.Email))
+                                    {
+                                        <span>@tecnico.Email</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="cell-mono">@tecnico.Documento</td>
+                            <td class="cell-muted">@tecnico.Telefone</td>
+                            <td>
+                                @if (tecnico.Ativo)
+                                {
+                                    <span class="badge badge--ativo">Ativo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge--inativo">Inativo</span>
+                                }
+                            </td>
+                            <td class="col-actions">
+                                <a href="@($"tecnicos/{tecnico.Id}/editar")" class="btn btn--secondary btn--sm">Editar</a>
+                                <button class="btn btn--danger btn--sm" @onclick="() => ConfirmarExclusao(tecnico)">Excluir</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (_erroExclusao is not null)
+        {
+            <div class="validation-summary" style="margin-top:14px;">@_erroExclusao</div>
+        }
+    </div>
+</div>
+
+@if (_tecnicoParaExcluir is not null)
+{
+    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
+        <div class="card" style="width:380px;">
+            <div class="card__body">
+                <h3>Excluir técnico</h3>
+                <p class="section-note">
+                    Tem certeza que deseja excluir <strong>@_tecnicoParaExcluir.Nome</strong>? Esta ação não pode ser desfeita.
+                </p>
+                <div class="form-actions">
+                    <button class="btn btn--danger" @onclick="ExcluirConfirmado">Excluir</button>
+                    <button class="btn btn--secondary" @onclick="() => _tecnicoParaExcluir = null">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Tecnico>? _tecnicos;
+    private string _busca = string.Empty;
+    private Tecnico? _tecnicoParaExcluir;
+    private string? _erroExclusao;
+    private CancellationTokenSource? _debounce;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        _tecnicos = await TecnicoService.ListAsync(_busca);
+    }
+
+    private void OnBuscaChanged(ChangeEventArgs e)
+    {
+        _busca = e.Value?.ToString() ?? string.Empty;
+        _debounce?.Cancel();
+        _debounce = new CancellationTokenSource();
+        var token = _debounce.Token;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(300, token);
+                await InvokeAsync(async () =>
+                {
+                    await CarregarAsync();
+                    StateHasChanged();
+                });
+            }
+            catch (TaskCanceledException) { }
+        }, token);
+    }
+
+    private void ConfirmarExclusao(Tecnico tecnico)
+    {
+        _erroExclusao = null;
+        _tecnicoParaExcluir = tecnico;
+    }
+
+    private async Task ExcluirConfirmado()
+    {
+        if (_tecnicoParaExcluir is null) return;
+
+        var sucesso = await TecnicoService.DeleteAsync(_tecnicoParaExcluir.Id);
+        if (!sucesso)
+        {
+            _erroExclusao = $"Não é possível excluir \"{_tecnicoParaExcluir.Nome}\": há ordens de serviço vinculadas a este técnico.";
+            _tecnicoParaExcluir = null;
+            return;
+        }
+
+        _tecnicoParaExcluir = null;
+        await CarregarAsync();
+    }
+}
