@@ -1,0 +1,191 @@
+@page "/ordens-servico/nova"
+@page "/ordens-servico/{Id:int}/editar"
+@rendermode InteractiveServer
+@using FieldDispatch.Domain.Entities
+@using FieldDispatch.Domain.Enums
+@using FieldDispatch.Infrastructure.Services
+@using FieldDispatch.Web.Models
+@inject OrdemServicoService OrdemServicoService
+@inject ClienteService ClienteService
+@inject NavigationManager Navigation
+
+<PageTitle>@(EhEdicao ? "Editar OS" : "Nova ordem de serviço")</PageTitle>
+
+<div class="app-header">
+    <div>
+        <h1>@(EhEdicao ? $"Editar {_ordemExistente?.Numero}" : "Nova ordem de serviço")</h1>
+        <div class="app-header__subtitle">@(EhEdicao ? "Atualize o tipo, prioridade ou descrição do serviço" : "Abra uma nova ordem de serviço para um cliente")</div>
+    </div>
+</div>
+
+<div class="card" style="max-width:640px;">
+    <div class="card__body">
+        @if (_carregando)
+        {
+            <p class="section-note">Carregando...</p>
+        }
+        else if (_naoEncontrado)
+        {
+            <div class="empty-state">Ordem de serviço não encontrada.</div>
+        }
+        else if (_naoEditavel)
+        {
+            <div class="empty-state">
+                Esta OS está <strong>@_ordemExistente!.Status.Rotulo()</strong> e não pode mais ser editada.
+            </div>
+        }
+        else
+        {
+            <EditForm Model="_model" OnValidSubmit="SalvarAsync">
+                <DataAnnotationsValidator />
+
+                @if (_erro is not null)
+                {
+                    <div class="validation-summary">@_erro</div>
+                }
+
+                <div class="form-grid form-grid--single">
+                    <div class="form-field">
+                        <label>Cliente</label>
+                        @if (EhEdicao)
+                        {
+                            <input value="@_ordemExistente!.Cliente.Nome" disabled />
+                        }
+                        else
+                        {
+                            <InputSelect @bind-Value="_model.ClienteId">
+                                <option value="0">Selecione um cliente...</option>
+                                @foreach (var cliente in _clientes)
+                                {
+                                    <option value="@cliente.Id">@cliente.Nome</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => _model.ClienteId" class="field-error" />
+                        }
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Tipo de serviço</label>
+                        <InputSelect @bind-Value="_model.Tipo">
+                            @foreach (var tipo in Enum.GetValues<TipoServico>())
+                            {
+                                <option value="@tipo">@tipo.Rotulo()</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="form-field">
+                        <label>Prioridade</label>
+                        <InputSelect @bind-Value="_model.Prioridade">
+                            @foreach (var prioridade in Enum.GetValues<Prioridade>())
+                            {
+                                <option value="@prioridade">@prioridade.Rotulo()</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </div>
+
+                <div class="form-grid form-grid--single">
+                    <div class="form-field">
+                        <label>Descrição</label>
+                        <InputTextArea @bind-Value="_model.Descricao" placeholder="Descreva o serviço solicitado..." />
+                        <ValidationMessage For="() => _model.Descricao" class="field-error" />
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary" disabled="@_salvando">
+                        @(_salvando ? "Salvando..." : "Salvar")
+                    </button>
+                    <a href="ordens-servico" class="btn btn--secondary">Cancelar</a>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private bool EhEdicao => Id.HasValue;
+
+    private OrdemServicoFormModel _model = new();
+    private List<Cliente> _clientes = [];
+    private OrdemServico? _ordemExistente;
+    private bool _carregando;
+    private bool _naoEncontrado;
+    private bool _naoEditavel;
+    private bool _salvando;
+    private string? _erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (EhEdicao)
+        {
+            _carregando = true;
+            _ordemExistente = await OrdemServicoService.GetByIdAsync(Id!.Value);
+            _carregando = false;
+
+            if (_ordemExistente is null)
+            {
+                _naoEncontrado = true;
+                return;
+            }
+
+            if (_ordemExistente.Status is StatusOrdemServico.Concluida or StatusOrdemServico.Cancelada)
+            {
+                _naoEditavel = true;
+                return;
+            }
+
+            _model = new OrdemServicoFormModel
+            {
+                ClienteId = _ordemExistente.ClienteId,
+                Tipo = _ordemExistente.Tipo,
+                Prioridade = _ordemExistente.Prioridade,
+                Descricao = _ordemExistente.Descricao
+            };
+        }
+        else
+        {
+            _clientes = await ClienteService.ListAtivosAsync();
+        }
+    }
+
+    private async Task SalvarAsync()
+    {
+        _salvando = true;
+        _erro = null;
+
+        try
+        {
+            if (EhEdicao)
+            {
+                await OrdemServicoService.UpdateAsync(Id!.Value, _model.Tipo, _model.Prioridade, _model.Descricao);
+            }
+            else
+            {
+                if (_model.ClienteId <= 0)
+                {
+                    _erro = "Selecione um cliente.";
+                    return;
+                }
+
+                await OrdemServicoService.CreateAsync(_model.ClienteId, _model.Tipo, _model.Prioridade, _model.Descricao);
+            }
+
+            Navigation.NavigateTo("ordens-servico");
+        }
+        catch (Exception ex)
+        {
+            _erro = "Não foi possível salvar a ordem de serviço.";
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            _salvando = false;
+        }
+    }
+}

@@ -1,0 +1,194 @@
+@page "/ordens-servico"
+@rendermode InteractiveServer
+@using FieldDispatch.Domain.Entities
+@using FieldDispatch.Domain.Enums
+@using FieldDispatch.Infrastructure.Services
+@inject OrdemServicoService OrdemServicoService
+
+<PageTitle>Ordens de Serviço</PageTitle>
+
+<div class="app-header">
+    <div>
+        <h1>Ordens de Serviço</h1>
+        <div class="app-header__subtitle">@(_ordens?.Count ?? 0) ordem(ns) encontrada(s)</div>
+    </div>
+    <a href="ordens-servico/nova" class="btn btn--primary">+ Nova OS</a>
+</div>
+
+<div class="card">
+    <div class="card__body">
+        <div class="toolbar">
+            <div class="toolbar__filters">
+                <input type="search" placeholder="Buscar por número ou cliente..."
+                       value="@_busca" @oninput="OnBuscaChanged" />
+
+                <select @onchange="OnStatusChanged">
+                    <option value="">Todos os status</option>
+                    @foreach (var status in Enum.GetValues<StatusOrdemServico>())
+                    {
+                        <option value="@status" selected="@(_statusFiltro == status)">@status.Rotulo()</option>
+                    }
+                </select>
+
+                <select @onchange="OnTipoChanged">
+                    <option value="">Todos os tipos</option>
+                    @foreach (var tipo in Enum.GetValues<TipoServico>())
+                    {
+                        <option value="@tipo" selected="@(_tipoFiltro == tipo)">@tipo.Rotulo()</option>
+                    }
+                </select>
+
+                <select @onchange="OnPrioridadeChanged">
+                    <option value="">Todas as prioridades</option>
+                    @foreach (var prioridade in Enum.GetValues<Prioridade>())
+                    {
+                        <option value="@prioridade" selected="@(_prioridadeFiltro == prioridade)">@prioridade.Rotulo()</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        @if (_ordens is null)
+        {
+            <p class="section-note">Carregando...</p>
+        }
+        else if (_ordens.Count == 0)
+        {
+            <div class="empty-state">Nenhuma ordem de serviço encontrada.</div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Cliente</th>
+                        <th>Tipo</th>
+                        <th>Prioridade</th>
+                        <th>Status</th>
+                        <th>Técnico</th>
+                        <th>Criada em</th>
+                        <th class="col-actions">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ordem in _ordens)
+                    {
+                        <tr>
+                            <td class="cell-mono">@ordem.Numero</td>
+                            <td>@ordem.Cliente.Nome</td>
+                            <td class="cell-muted">@ordem.Tipo.Rotulo()</td>
+                            <td><span class="priority-tag @ordem.Prioridade.CssClass()">@ordem.Prioridade.Rotulo()</span></td>
+                            <td><span class="badge @ordem.Status.CssClass()">@ordem.Status.Rotulo()</span></td>
+                            <td class="cell-muted">@(ordem.Tecnico?.Nome ?? "—")</td>
+                            <td class="cell-muted">@ordem.CriadaEm.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="col-actions">
+                                @{
+                                    var podeEditar = ordem.Status is not (StatusOrdemServico.Concluida or StatusOrdemServico.Cancelada);
+                                }
+                                @if (podeEditar)
+                                {
+                                    <a href="@($"ordens-servico/{ordem.Id}/editar")" class="btn btn--secondary btn--sm">Editar</a>
+                                    <button class="btn btn--danger btn--sm" @onclick="() => ConfirmarCancelamento(ordem)">Cancelar</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@if (_ordemParaCancelar is not null)
+{
+    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
+        <div class="card" style="width:400px;">
+            <div class="card__body">
+                <h3>Cancelar ordem de serviço</h3>
+                <p class="section-note">
+                    Tem certeza que deseja cancelar a <strong>@_ordemParaCancelar.Numero</strong> (@_ordemParaCancelar.Cliente.Nome)? Esta ação não pode ser desfeita.
+                </p>
+                <div class="form-actions">
+                    <button class="btn btn--danger" @onclick="CancelarConfirmado">Cancelar OS</button>
+                    <button class="btn btn--secondary" @onclick="() => _ordemParaCancelar = null">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<OrdemServico>? _ordens;
+    private string _busca = string.Empty;
+    private StatusOrdemServico? _statusFiltro;
+    private TipoServico? _tipoFiltro;
+    private Prioridade? _prioridadeFiltro;
+    private OrdemServico? _ordemParaCancelar;
+    private CancellationTokenSource? _debounce;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        var filtro = new OrdemServicoFiltro(_busca, _statusFiltro, _tipoFiltro, _prioridadeFiltro);
+        _ordens = await OrdemServicoService.ListAsync(filtro);
+    }
+
+    private void OnBuscaChanged(ChangeEventArgs e)
+    {
+        _busca = e.Value?.ToString() ?? string.Empty;
+        _debounce?.Cancel();
+        _debounce = new CancellationTokenSource();
+        var token = _debounce.Token;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(300, token);
+                await InvokeAsync(async () =>
+                {
+                    await CarregarAsync();
+                    StateHasChanged();
+                });
+            }
+            catch (TaskCanceledException) { }
+        }, token);
+    }
+
+    private async Task OnStatusChanged(ChangeEventArgs e)
+    {
+        _statusFiltro = Enum.TryParse<StatusOrdemServico>(e.Value?.ToString(), out var status) ? status : null;
+        await CarregarAsync();
+    }
+
+    private async Task OnTipoChanged(ChangeEventArgs e)
+    {
+        _tipoFiltro = Enum.TryParse<TipoServico>(e.Value?.ToString(), out var tipo) ? tipo : null;
+        await CarregarAsync();
+    }
+
+    private async Task OnPrioridadeChanged(ChangeEventArgs e)
+    {
+        _prioridadeFiltro = Enum.TryParse<Prioridade>(e.Value?.ToString(), out var prioridade) ? prioridade : null;
+        await CarregarAsync();
+    }
+
+    private void ConfirmarCancelamento(OrdemServico ordem)
+    {
+        _ordemParaCancelar = ordem;
+    }
+
+    private async Task CancelarConfirmado()
+    {
+        if (_ordemParaCancelar is null) return;
+
+        await OrdemServicoService.CancelarAsync(_ordemParaCancelar.Id);
+        _ordemParaCancelar = null;
+        await CarregarAsync();
+    }
+}

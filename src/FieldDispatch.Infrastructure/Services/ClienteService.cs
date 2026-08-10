@@ -21,6 +21,12 @@ public class ClienteService(IDbContextFactory<FieldDispatchDbContext> dbContextF
         return await query.OrderBy(c => c.Nome).ToListAsync();
     }
 
+    public async Task<List<Cliente>> ListAtivosAsync()
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync();
+        return await db.Clientes.AsNoTracking().Where(c => c.Ativo).OrderBy(c => c.Nome).ToListAsync();
+    }
+
     public async Task<Cliente?> GetByIdAsync(int id)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync();

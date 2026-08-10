@@ -18,6 +18,7 @@ builder.Services.AddDbContextFactory<FieldDispatchDbContext>(options =>
 
 builder.Services.AddScoped<ClienteService>();
 builder.Services.AddScoped<TecnicoService>();
+builder.Services.AddScoped<OrdemServicoService>();
 
 var app = builder.Build();
 

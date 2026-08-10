@@ -213,6 +213,29 @@ p {
     flex-wrap: wrap;
 }
 
+.toolbar__filters input[type="search"],
+.toolbar__filters input[type="text"],
+.toolbar__filters select {
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 7px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--color-text);
+}
+
+.toolbar__filters input[type="search"] {
+    min-width: 260px;
+}
+
+.toolbar__filters input:focus,
+.toolbar__filters select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
 /* ---------- Table ---------- */
 
 .data-table {
