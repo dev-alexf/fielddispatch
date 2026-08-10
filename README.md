@@ -6,100 +6,59 @@ A dispatch and work-order system for alarm monitoring and security companies.
 
 ## The problem
 
-Small and mid-sized alarm monitoring companies typically coordinate field technicians
-through a mix of spreadsheets, phone calls, and WhatsApp messages. This works until it
-doesn't: nobody has a single view of which service calls are still unassigned, which
-technician is overdue, or how long jobs actually take. Site-access details — a gate
-code, a dog on the property, an alternate contact — live in someone's head or a sticky
-note, and get re-asked on every visit. And at the end of the month, there's no data to
-answer a simple question: are we slow to dispatch, or slow to finish the job once a
-technician is on site?
+Small alarm monitoring companies mostly run dispatch through spreadsheets, phone calls,
+and WhatsApp. Nobody has a clear view of which calls are unassigned, which technician is
+overdue, or how long jobs actually take — and site-access details (gate code, a dog on
+the property, an alternate contact) live in someone's head and get re-asked every visit.
 
-FieldDispatch centralizes clients, technicians, and work orders into one operational
-view, with a dispatch board built around how the work actually flows, and a report that
-separates *dispatch speed* from *field execution speed* — two different problems with
-two different fixes.
+FieldDispatch puts clients, technicians, and work orders in one place, with a dispatch
+board built around how the work actually flows.
 
 ## What it does
 
 - **Clients** — contact info, address, and site-access notes
 - **Technicians** — roster with active/inactive status
 - **Work orders** — service type, priority, status, assigned technician
-- **Dispatch board** — the operational hub: assign a technician, start, complete, or
-  cancel a work order, with the client's access notes surfaced right where the
-  dispatcher needs them
-- **Technician performance report** — average response time and execution time per
-  technician
+- **Dispatch board** — assign, start, complete, or cancel a work order, with the
+  client's access notes right there next to the job
+- **Technician report** — average response time and execution time per technician
 
-## Domain decisions
+## A few decisions worth explaining
 
-A few choices in the data model exist because they mirror how dispatch actually works,
-not just because they were convenient to build.
+**Four status stages, not just open/closed.** A work order goes Aberta → Atribuída →
+Em andamento → Concluída (plus Cancelada). Collapsing that into "open" hides *where*
+time is lost — waiting for a free technician is a different problem than a technician
+sitting on an assigned job, which is different again from the job itself taking a while.
+Each transition gets its own timestamp so the report can tell these apart.
 
-### Why four status stages instead of just "open / closed"
+**Response time and execution time are two separate numbers.** Response time
+(Atribuída → Iniciada) is about dispatch and staffing. Execution time (Iniciada →
+Concluída) is about the job itself. A single blended "average resolution time" hides
+which of the two is actually the bottleneck — and they call for different fixes.
 
-A work order moves through **Aberta → Atribuída → Em andamento → Concluída** (plus
-**Cancelada** as an exit at any point before completion). A simpler open/closed model
-would hide *where* time is actually being lost. An order can sit unassigned because no
-technician is available; once assigned, it can sit again because the technician hasn't
-started yet; once started, it's a different kind of wait — the job itself taking time.
-Collapsing all of that into "open" erases the distinction between a staffing problem, a
-scheduling problem, and a job-complexity problem. Four stages mean each transition gets
-its own timestamp, and each timestamp answers a different operational question.
-
-### Why response time and execution time are tracked separately
-
-**Response time** (Atribuída → Iniciada) reflects dispatch and technician availability —
-if it's high, the bottleneck is scheduling or staffing. **Execution time** (Iniciada →
-Concluída) reflects how long the job itself takes on site — if it's high, the bottleneck
-is job complexity, training, or tooling. A single blended "average resolution time"
-metric conflates two causes with two different fixes into one number that tells
-management nothing actionable. Splitting them lets a company tell, at a glance, whether
-they need more technicians or better-prepared ones.
-
-### Why site-access notes are a first-class field
-
-A technician who shows up to a gated property without the code, or to a house with an
-unexpectedly large dog, loses time and can end up in an unsafe situation — over
-something that was almost certainly known and just never made it out of someone's head
-or a sticky note. Client notes aren't buried in an edit form here; they're surfaced
-directly on the dispatch board, next to the job, so whoever is sending a technician out
-sees them without having to go looking.
+**Site-access notes live on the dispatch board, not buried in the client's edit form.**
+A technician who shows up without the gate code, or to an unexpectedly large dog, loses
+time over something someone already knew. Putting it where the dispatcher is looking
+when they send someone out is the whole point.
 
 ## Stack
 
-- **.NET 10 / ASP.NET Core (Blazor Server)** — server-rendered, real-time interactive
-  dispatch board without hand-written JavaScript
+- **.NET 10 / ASP.NET Core (Blazor Server)** — real-time interactive dispatch board
+  without hand-written JavaScript
 - **Entity Framework Core + Npgsql** — PostgreSQL access and migrations
-- **PostgreSQL** — hosted on [Neon](https://neon.tech) (serverless Postgres, free tier)
-- Deployed on Railway / Render (free tier)
+- **PostgreSQL** — hosted on [Neon](https://neon.tech) (serverless, free tier)
+- Deployed on Railway (free tier)
 
-## Notable fixes
+## Bugs worth mentioning
 
-Two correctness bugs were found during manual testing before shipping. Documenting them
-here because both are subtle EF Core gotchas that are easy to reintroduce, and neither
-would necessarily show up without specifically exercising the affected screens.
-
-### 1. Priority sort order was alphabetical, not by severity
-
-`Prioridade` is persisted as a string column (`HasConversion<string>()`), a deliberate
-choice so the database stays human-readable when queried directly. The dispatch board's
-`ORDER BY Prioridade DESC`, however, ran in SQL — which sorts the *string* value
-alphabetically: Urgente, Normal, Baixa, Alta. That silently sank "Alta" (High) priority
-orders to the bottom of the queue, behind "Baixa" (Low). Fixed by materializing the
-result set first and sorting in memory against the actual enum value, where severity
-order is preserved.
-
-### 2. Technician report grouped one row per order instead of per technician
-
-The performance report grouped completed orders by the `Tecnico` navigation property
-(`GroupBy(o => o.Tecnico)`). Under `AsNoTracking()`, EF Core has no identity map, so
-each row's related entity is materialized as a distinct object instance — two orders
-assigned to the same technician end up referencing two different `Tecnico` objects,
-which compare unequal by reference. The grouping silently produced one group per order
-instead of one per technician, so every technician appeared duplicated across several
-single-order rows. Fixed by grouping on `TecnicoId` (a value type) instead of the
-entity reference.
+- **Priority sort was alphabetical, not by severity.** `Prioridade` is stored as a
+  string column for readability in the DB, but `ORDER BY` on that column in SQL sorts
+  the string — so "Alta" landed after "Baixa" in the queue. Fixed by sorting on the
+  enum value in memory instead.
+- **The technician report grouped one row per order, not per technician.** Grouping by
+  the `Tecnico` navigation property under `AsNoTracking()` compares by reference, and
+  EF Core materializes a fresh object per row with no tracking — so two orders for the
+  same tech never matched. Fixed by grouping on `TecnicoId` instead.
 
 ## Project structure
 
@@ -138,6 +97,6 @@ dotnet ef migrations add MigrationName \
 
 ## Deploy
 
-- **App**: Railway or Render (free tier), reading `ConnectionStrings__FieldDispatchDb`
-  as an environment variable.
+- **App**: Railway (free tier), reading `ConnectionStrings__FieldDispatchDb` as an
+  environment variable.
 - **Database**: Neon (serverless PostgreSQL, free tier).
