@@ -1,0 +1,63 @@
+@page "/relatorio"
+@rendermode InteractiveServer
+@using FieldDispatch.Infrastructure.Services
+@inject OrdemServicoService OrdemServicoService
+
+<PageTitle>Relatório</PageTitle>
+
+<div class="app-header">
+    <div>
+        <h1>Desempenho por Técnico</h1>
+        <div class="app-header__subtitle">Tempo médio de resposta e de execução, considerando apenas OSs concluídas</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card__body">
+        @if (_desempenho is null)
+        {
+            <p class="section-note">Carregando...</p>
+        }
+        else if (_desempenho.Count == 0)
+        {
+            <div class="empty-state">Ainda não há ordens de serviço concluídas para gerar o relatório.</div>
+        }
+        else
+        {
+            <p class="section-note">
+                Tempo de resposta: intervalo entre a atribuição da OS e o início do atendimento pelo técnico.
+                Tempo de execução: intervalo entre o início do atendimento e a conclusão.
+            </p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Técnico</th>
+                        <th>OSs concluídas</th>
+                        <th>Tempo médio de resposta</th>
+                        <th>Tempo médio de execução</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var linha in _desempenho)
+                    {
+                        <tr>
+                            <td><strong>@linha.TecnicoNome</strong></td>
+                            <td class="cell-mono">@linha.QuantidadeConcluidas</td>
+                            <td class="cell-muted">@linha.TempoRespostaMedio.FormatarDuracao()</td>
+                            <td class="cell-muted">@linha.TempoExecucaoMedio.FormatarDuracao()</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    private List<DesempenhoTecnico>? _desempenho;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _desempenho = await OrdemServicoService.DesempenhoPorTecnicoAsync();
+    }
+}

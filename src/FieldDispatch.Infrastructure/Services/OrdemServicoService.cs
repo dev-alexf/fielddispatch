@@ -7,6 +7,8 @@ namespace FieldDispatch.Infrastructure.Services;
 
 public record OrdemServicoFiltro(string? Busca = null, StatusOrdemServico? Status = null, TipoServico? Tipo = null, Prioridade? Prioridade = null);
 
+public record DesempenhoTecnico(string TecnicoNome, int QuantidadeConcluidas, TimeSpan? TempoRespostaMedio, TimeSpan? TempoExecucaoMedio);
+
 public class OrdemServicoService(IDbContextFactory<FieldDispatchDbContext> dbContextFactory)
 {
     public async Task<List<OrdemServico>> ListAsync(OrdemServicoFiltro? filtro = null)
@@ -134,6 +136,34 @@ public class OrdemServicoService(IDbContextFactory<FieldDispatchDbContext> dbCon
 
         ordem.Concluir(observacoesFechamento);
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>Quantidade de OSs concluídas por técnico e as médias de tempo de resposta (Atribuída→Iniciada) e de execução (Iniciada→Concluída).</summary>
+    public async Task<List<DesempenhoTecnico>> DesempenhoPorTecnicoAsync()
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync();
+
+        var concluidas = await db.OrdensServico
+            .AsNoTracking()
+            .Include(o => o.Tecnico)
+            .Where(o => o.Status == StatusOrdemServico.Concluida && o.TecnicoId != null)
+            .ToListAsync();
+
+        return [.. concluidas
+            .GroupBy(o => o.TecnicoId!.Value)
+            .Select(g => new DesempenhoTecnico(
+                g.First().Tecnico!.Nome,
+                g.Count(),
+                MediaOuNulo(g.Select(o => o.TempoResposta)),
+                MediaOuNulo(g.Select(o => o.TempoExecucao))))
+            .OrderByDescending(d => d.QuantidadeConcluidas)
+            .ThenBy(d => d.TecnicoNome)];
+    }
+
+    private static TimeSpan? MediaOuNulo(IEnumerable<TimeSpan?> tempos)
+    {
+        var ticks = tempos.Where(t => t.HasValue).Select(t => t!.Value.Ticks).ToList();
+        return ticks.Count == 0 ? null : TimeSpan.FromTicks((long)ticks.Average());
     }
 
     private static async Task<string> GerarProximoNumeroAsync(FieldDispatchDbContext db)

@@ -43,6 +43,19 @@ public static class OrdemServicoDisplay
         _ => ""
     };
 
+    public static string FormatarDuracao(this TimeSpan? duracao)
+    {
+        if (!duracao.HasValue)
+            return "—";
+
+        var d = duracao.Value;
+        if (d.TotalDays >= 1)
+            return $"{(int)d.TotalDays}d {d.Hours}h";
+        if (d.TotalHours >= 1)
+            return $"{(int)d.TotalHours}h {d.Minutes}min";
+        return $"{d.Minutes}min";
+    }
+
     public static string Rotulo(this TipoServico tipo) => tipo switch
     {
         TipoServico.Instalacao => "Instalação",
