@@ -1,0 +1,231 @@
+@page "/clientes/novo"
+@page "/clientes/{Id:int}/editar"
+@rendermode InteractiveServer
+@using FieldDispatch.Domain.Entities
+@using FieldDispatch.Domain.ValueObjects
+@using FieldDispatch.Infrastructure.Services
+@using FieldDispatch.Web.Models
+@inject ClienteService ClienteService
+@inject NavigationManager Navigation
+
+<PageTitle>@(EhEdicao ? "Editar cliente" : "Novo cliente")</PageTitle>
+
+<div class="app-header">
+    <div>
+        <h1>@(EhEdicao ? "Editar cliente" : "Novo cliente")</h1>
+        <div class="app-header__subtitle">@(EhEdicao ? "Atualize os dados do cliente" : "Cadastre um novo cliente")</div>
+    </div>
+</div>
+
+<div class="card" style="max-width:760px;">
+    <div class="card__body">
+        @if (_carregando)
+        {
+            <p class="section-note">Carregando...</p>
+        }
+        else if (_naoEncontrado)
+        {
+            <div class="empty-state">Cliente não encontrado.</div>
+        }
+        else
+        {
+            <EditForm Model="_model" OnValidSubmit="SalvarAsync">
+                <DataAnnotationsValidator />
+
+                @if (_erro is not null)
+                {
+                    <div class="validation-summary">@_erro</div>
+                }
+
+                <h2>Dados do cliente</h2>
+                <div class="form-grid">
+                    <div class="form-field form-field--span2">
+                        <label>Nome / Razão social</label>
+                        <InputText @bind-Value="_model.Nome" />
+                        <ValidationMessage For="() => _model.Nome" class="field-error" />
+                    </div>
+                    <div class="form-field">
+                        <label>CPF / CNPJ</label>
+                        <InputText @bind-Value="_model.Documento" />
+                        <ValidationMessage For="() => _model.Documento" class="field-error" />
+                    </div>
+                    <div class="form-field">
+                        <label>Telefone</label>
+                        <InputText @bind-Value="_model.Telefone" />
+                        <ValidationMessage For="() => _model.Telefone" class="field-error" />
+                    </div>
+                    <div class="form-field form-field--span2">
+                        <label>E-mail</label>
+                        <InputText @bind-Value="_model.Email" />
+                        <ValidationMessage For="() => _model.Email" class="field-error" />
+                    </div>
+                </div>
+
+                <h2>Endereço</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Logradouro</label>
+                        <InputText @bind-Value="_model.Logradouro" />
+                        <ValidationMessage For="() => _model.Logradouro" class="field-error" />
+                    </div>
+                    <div class="form-field">
+                        <label>Número</label>
+                        <InputText @bind-Value="_model.Numero" />
+                        <ValidationMessage For="() => _model.Numero" class="field-error" />
+                    </div>
+                    <div class="form-field">
+                        <label>Complemento</label>
+                        <InputText @bind-Value="_model.Complemento" />
+                    </div>
+                    <div class="form-field">
+                        <label>Bairro</label>
+                        <InputText @bind-Value="_model.Bairro" />
+                        <ValidationMessage For="() => _model.Bairro" class="field-error" />
+                    </div>
+                    <div class="form-field">
+                        <label>Cidade</label>
+                        <InputText @bind-Value="_model.Cidade" />
+                        <ValidationMessage For="() => _model.Cidade" class="field-error" />
+                    </div>
+                    <div class="form-field">
+                        <label>UF</label>
+                        <InputText @bind-Value="_model.Uf" maxlength="2" style="text-transform:uppercase;" />
+                        <ValidationMessage For="() => _model.Uf" class="field-error" />
+                    </div>
+                    <div class="form-field">
+                        <label>CEP</label>
+                        <InputText @bind-Value="_model.Cep" />
+                        <ValidationMessage For="() => _model.Cep" class="field-error" />
+                    </div>
+                </div>
+
+                <h2>Acesso ao local</h2>
+                <div class="form-grid form-grid--single">
+                    <div class="form-field">
+                        <label>Observações</label>
+                        <InputTextArea @bind-Value="_model.Observacoes" placeholder="Ex.: cachorro no quintal, senha do painel, contato alternativo..." />
+                    </div>
+                </div>
+
+                @if (EhEdicao)
+                {
+                    <div class="form-field">
+                        <label style="display:flex; align-items:center; gap:8px; flex-direction:row;">
+                            <InputCheckbox @bind-Value="_model.Ativo" />
+                            Cliente ativo
+                        </label>
+                    </div>
+                }
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary" disabled="@_salvando">
+                        @(_salvando ? "Salvando..." : "Salvar")
+                    </button>
+                    <a href="clientes" class="btn btn--secondary">Cancelar</a>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private bool EhEdicao => Id.HasValue;
+
+    private ClienteFormModel _model = new();
+    private bool _carregando;
+    private bool _naoEncontrado;
+    private bool _salvando;
+    private string? _erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!EhEdicao) return;
+
+        _carregando = true;
+        var cliente = await ClienteService.GetByIdAsync(Id!.Value);
+        _carregando = false;
+
+        if (cliente is null)
+        {
+            _naoEncontrado = true;
+            return;
+        }
+
+        _model = new ClienteFormModel
+        {
+            Nome = cliente.Nome,
+            Documento = cliente.Documento,
+            Telefone = cliente.Telefone,
+            Email = cliente.Email,
+            Logradouro = cliente.Endereco.Logradouro,
+            Numero = cliente.Endereco.Numero,
+            Complemento = cliente.Endereco.Complemento,
+            Bairro = cliente.Endereco.Bairro,
+            Cidade = cliente.Endereco.Cidade,
+            Uf = cliente.Endereco.Uf,
+            Cep = cliente.Endereco.Cep,
+            Observacoes = cliente.Observacoes,
+            Ativo = cliente.Ativo
+        };
+    }
+
+    private async Task SalvarAsync()
+    {
+        _salvando = true;
+        _erro = null;
+
+        try
+        {
+            var endereco = new Endereco(_model.Logradouro, _model.Numero, _model.Complemento, _model.Bairro, _model.Cidade, _model.Uf.ToUpperInvariant(), _model.Cep);
+
+            if (EhEdicao)
+            {
+                var cliente = await ClienteService.GetByIdAsync(Id!.Value);
+                if (cliente is null)
+                {
+                    _naoEncontrado = true;
+                    return;
+                }
+
+                cliente.Nome = _model.Nome;
+                cliente.Documento = _model.Documento;
+                cliente.Telefone = _model.Telefone;
+                cliente.Email = _model.Email;
+                cliente.Endereco = endereco;
+                cliente.Observacoes = _model.Observacoes;
+                cliente.Ativo = _model.Ativo;
+
+                await ClienteService.UpdateAsync(cliente);
+            }
+            else
+            {
+                var cliente = new Cliente
+                {
+                    Nome = _model.Nome,
+                    Documento = _model.Documento,
+                    Telefone = _model.Telefone,
+                    Email = _model.Email,
+                    Endereco = endereco,
+                    Observacoes = _model.Observacoes,
+                    Ativo = true
+                };
+
+                await ClienteService.CreateAsync(cliente);
+            }
+
+            Navigation.NavigateTo("clientes");
+        }
+        catch (Exception ex)
+        {
+            _erro = "Não foi possível salvar o cliente. Verifique se o documento já não está cadastrado.";
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            _salvando = false;
+        }
+    }
+}
