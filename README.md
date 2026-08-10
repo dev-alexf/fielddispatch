@@ -2,7 +2,9 @@
 
 A dispatch and work-order system for alarm monitoring and security companies.
 
-**[Live demo](https://fielddispatch-production.up.railway.app)**
+**[Live demo](https://fielddispatch-production.up.railway.app)** — first load can take
+~30s: the database is on Neon's free tier, which suspends the compute when idle and
+wakes it up on the first connection.
 
 ## The problem
 
