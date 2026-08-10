@@ -1,5 +1,5 @@
-@page "/tecnicos/novo"
-@page "/tecnicos/{Id:int}/editar"
+@page "/technicians/new"
+@page "/technicians/{Id:int}/edit"
 @rendermode InteractiveServer
 @using FieldDispatch.Domain.Entities
 @using FieldDispatch.Infrastructure.Services
@@ -7,12 +7,12 @@
 @inject TecnicoService TecnicoService
 @inject NavigationManager Navigation
 
-<PageTitle>@(EhEdicao ? "Editar técnico" : "Novo técnico")</PageTitle>
+<PageTitle>@(EhEdicao ? "Edit Technician" : "New Technician")</PageTitle>
 
 <div class="app-header">
     <div>
-        <h1>@(EhEdicao ? "Editar técnico" : "Novo técnico")</h1>
-        <div class="app-header__subtitle">@(EhEdicao ? "Atualize os dados do técnico" : "Cadastre um novo técnico")</div>
+        <h1>@(EhEdicao ? "Edit Technician" : "New Technician")</h1>
+        <div class="app-header__subtitle">@(EhEdicao ? "Update the technician's details" : "Register a new technician")</div>
     </div>
 </div>
 
@@ -20,11 +20,11 @@
     <div class="card__body">
         @if (_carregando)
         {
-            <p class="section-note">Carregando...</p>
+            <p class="section-note">Loading...</p>
         }
         else if (_naoEncontrado)
         {
-            <div class="empty-state">Técnico não encontrado.</div>
+            <div class="empty-state">Technician not found.</div>
         }
         else
         {
@@ -38,22 +38,22 @@
 
                 <div class="form-grid form-grid--single">
                     <div class="form-field">
-                        <label>Nome</label>
+                        <label>Name</label>
                         <InputText @bind-Value="_model.Nome" />
                         <ValidationMessage For="() => _model.Nome" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>CPF</label>
+                        <label>Employee ID</label>
                         <InputText @bind-Value="_model.Documento" />
                         <ValidationMessage For="() => _model.Documento" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>Telefone</label>
+                        <label>Phone</label>
                         <InputText @bind-Value="_model.Telefone" />
                         <ValidationMessage For="() => _model.Telefone" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>E-mail</label>
+                        <label>Email</label>
                         <InputText @bind-Value="_model.Email" />
                         <ValidationMessage For="() => _model.Email" class="field-error" />
                     </div>
@@ -64,16 +64,16 @@
                     <div class="form-field">
                         <label style="display:flex; align-items:center; gap:8px; flex-direction:row;">
                             <InputCheckbox @bind-Value="_model.Ativo" />
-                            Técnico ativo
+                            Active technician
                         </label>
                     </div>
                 }
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary" disabled="@_salvando">
-                        @(_salvando ? "Salvando..." : "Salvar")
+                        @(_salvando ? "Saving..." : "Save")
                     </button>
-                    <a href="tecnicos" class="btn btn--secondary">Cancelar</a>
+                    <a href="technicians" class="btn btn--secondary">Cancel</a>
                 </div>
             </EditForm>
         }
@@ -154,11 +154,11 @@
                 await TecnicoService.CreateAsync(tecnico);
             }
 
-            Navigation.NavigateTo("tecnicos");
+            Navigation.NavigateTo("technicians");
         }
         catch (Exception ex)
         {
-            _erro = "Não foi possível salvar o técnico. Verifique se o documento já não está cadastrado.";
+            _erro = "Couldn't save the technician. Check whether that employee ID is already registered.";
             Console.Error.WriteLine(ex);
         }
         finally

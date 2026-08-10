@@ -2,16 +2,16 @@ using FieldDispatch.Domain.Enums;
 
 namespace FieldDispatch.Web.UI;
 
-/// <summary>Rótulos em português e classes CSS para os enums de OrdemServico, usados por todas as telas que exibem OSs.</summary>
+/// <summary>Display labels and CSS classes for the OrdemServico enums, used by every screen that shows work orders.</summary>
 public static class OrdemServicoDisplay
 {
     public static string Rotulo(this StatusOrdemServico status) => status switch
     {
-        StatusOrdemServico.Aberta => "Aberta",
-        StatusOrdemServico.Atribuida => "Atribuída",
-        StatusOrdemServico.EmAndamento => "Em andamento",
-        StatusOrdemServico.Concluida => "Concluída",
-        StatusOrdemServico.Cancelada => "Cancelada",
+        StatusOrdemServico.Aberta => "Open",
+        StatusOrdemServico.Atribuida => "Assigned",
+        StatusOrdemServico.EmAndamento => "In Progress",
+        StatusOrdemServico.Concluida => "Completed",
+        StatusOrdemServico.Cancelada => "Cancelled",
         _ => status.ToString()
     };
 
@@ -27,10 +27,10 @@ public static class OrdemServicoDisplay
 
     public static string Rotulo(this Prioridade prioridade) => prioridade switch
     {
-        Prioridade.Baixa => "Baixa",
+        Prioridade.Baixa => "Low",
         Prioridade.Normal => "Normal",
-        Prioridade.Alta => "Alta",
-        Prioridade.Urgente => "Urgente",
+        Prioridade.Alta => "High",
+        Prioridade.Urgente => "Urgent",
         _ => prioridade.ToString()
     };
 
@@ -58,11 +58,11 @@ public static class OrdemServicoDisplay
 
     public static string Rotulo(this TipoServico tipo) => tipo switch
     {
-        TipoServico.Instalacao => "Instalação",
-        TipoServico.Manutencao => "Manutenção",
-        TipoServico.Reparo => "Reparo",
-        TipoServico.Vistoria => "Vistoria",
-        TipoServico.Desativacao => "Desativação",
+        TipoServico.Instalacao => "Installation",
+        TipoServico.Manutencao => "Maintenance",
+        TipoServico.Reparo => "Repair",
+        TipoServico.Vistoria => "Inspection",
+        TipoServico.Desativacao => "Deactivation",
         _ => tipo.ToString()
     };
 }

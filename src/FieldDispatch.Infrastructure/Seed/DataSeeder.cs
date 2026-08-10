@@ -17,75 +17,75 @@ public static class DataSeeder
         {
             new()
             {
-                Nome = "Condomínio Vila das Acácias",
-                Documento = "12.345.678/0001-90",
-                Telefone = "(11) 3456-7890",
-                Email = "sindico@viladasacacias.com.br",
-                Endereco = new Endereco("Rua das Acácias", "450", "Portaria", "Jardim Europa", "São Paulo", "SP", "01449-000"),
-                Observacoes = "Acesso pela portaria social. Informar chegada ao porteiro Sr. Nivaldo. Painel de alarme fica na sala de segurança, senha com o síndico."
+                Nome = "Willow Creek HOA",
+                Documento = "ACCT-100234",
+                Telefone = "(555) 340-7890",
+                Email = "hoa@willowcreekhoa.com",
+                Endereco = new Endereco("Willow Creek Blvd", "450", "Gate House", "Downtown", "Austin", "TX", "78701"),
+                Observacoes = "Enter through the gate house. Announce arrival to the gate attendant. Alarm panel is in the security office — code is with the HOA manager, Diane Foster."
             },
             new()
             {
-                Nome = "Marcos Vinícius Andrade",
-                Documento = "234.567.890-11",
-                Telefone = "(11) 98765-4321",
-                Email = "marcos.andrade@email.com",
-                Endereco = new Endereco("Alameda Santos", "1120", "Apto 62", "Jardim Paulista", "São Paulo", "SP", "01418-100"),
-                Observacoes = "Cachorro de porte médio no quintal (Thor, é manso mas late bastante). Tocar interfone duas vezes."
+                Nome = "Michael Anderson",
+                Documento = "ACCT-100112",
+                Telefone = "(555) 876-5432",
+                Email = "michael.anderson@email.com",
+                Endereco = new Endereco("Sunset Trail", "1120", "Apt 62", "North Loop", "Austin", "TX", "78751"),
+                Observacoes = "Medium-sized dog in the backyard (Duke — friendly but barks a lot). Ring the doorbell twice."
             },
             new()
             {
-                Nome = "Farmácia Bem Estar Ltda",
-                Documento = "98.765.432/0001-11",
-                Telefone = "(11) 2233-4455",
-                Email = "contato@farmaciabemestar.com.br",
-                Endereco = new Endereco("Av. Paulista", "2073", "Loja 3", "Bela Vista", "São Paulo", "SP", "01311-300"),
-                Observacoes = "Atendimento apenas em horário comercial (8h-19h). Contato alternativo: gerente Fernanda, (11) 91234-5678."
+                Nome = "Wellness Corner Pharmacy",
+                Documento = "ACCT-100445",
+                Telefone = "(555) 223-4455",
+                Email = "contact@wellnesscornerrx.com",
+                Endereco = new Endereco("Congress Ave", "2073", "Suite 3", "East Austin", "Austin", "TX", "78702"),
+                Observacoes = "Business hours only (8am-7pm). Alternate contact: store manager Fernanda, (555) 912-3456."
             },
             new()
             {
-                Nome = "Studio Pilates Corpo & Movimento",
-                Documento = "45.678.912/0001-23",
-                Telefone = "(11) 3344-5566",
-                Email = "financeiro@corpomovimento.com.br",
-                Endereco = new Endereco("Rua Harmonia", "215", null, "Vila Madalena", "São Paulo", "SP", "05435-000"),
+                Nome = "Align Pilates Studio",
+                Documento = "ACCT-100678",
+                Telefone = "(555) 334-5566",
+                Email = "billing@alignpilatesatx.com",
+                Endereco = new Endereco("Harmony Lane", "215", null, "Zilker", "Austin", "TX", "78704"),
                 Observacoes = null
             },
             new()
             {
-                Nome = "Renata Souza Lima",
-                Documento = "345.678.901-22",
-                Telefone = "(11) 97654-3210",
-                Email = "renata.slima@email.com",
-                Endereco = new Endereco("Rua Girassol", "88", "Casa 2", "Vila Madalena", "São Paulo", "SP", "05433-000"),
-                Observacoes = "Portão eletrônico com defeito, entrar pela lateral. Cuidado com dois gatos soltos no quintal."
+                Nome = "Rachel Sullivan",
+                Documento = "ACCT-100557",
+                Telefone = "(555) 976-5432",
+                Email = "rachel.sullivan@email.com",
+                Endereco = new Endereco("Sunflower Dr", "88", "Unit 2", "Old Town", "Round Rock", "TX", "78664"),
+                Observacoes = "Electric gate is broken — enter through the side path. Two cats roam free in the backyard."
             },
             new()
             {
-                Nome = "Auto Peças Rodovia Norte",
-                Documento = "56.789.123/0001-45",
-                Telefone = "(11) 4455-6677",
-                Email = "gerencia@rodovianorte.com.br",
-                Endereco = new Endereco("Rodovia Fernão Dias", "km 12", "Galpão B", "Distrito Industrial", "Guarulhos", "SP", "07034-000"),
-                Observacoes = "Solicitar acesso na guarita da entrada. Painel de alarme antigo, técnico deve levar chave de fenda para o gabinete."
+                Nome = "Northside Auto Parts",
+                Documento = "ACCT-100889",
+                Telefone = "(555) 445-6677",
+                Email = "management@northsideautoparts.com",
+                Endereco = new Endereco("Interstate Loop", "12", "Building B", "Industrial District", "Pflugerville", "TX", "78660"),
+                Observacoes = "Check in at the entrance guard shack. Alarm panel is older — technician should bring a flathead screwdriver for the cabinet."
             },
             new()
             {
-                Nome = "Roberto Carlos Mendes",
-                Documento = "456.789.012-33",
-                Telefone = "(11) 96543-2109",
+                Nome = "Robert Carlson",
+                Documento = "ACCT-100223",
+                Telefone = "(555) 654-3210",
                 Email = null,
-                Endereco = new Endereco("Rua das Palmeiras", "310", null, "Alto de Pinheiros", "São Paulo", "SP", "05461-000"),
-                Observacoes = "Cliente idoso, prefere contato por telefone fixo: (11) 3033-4455. Filha (Camila) tem cópia da chave em caso de ausência."
+                Endereco = new Endereco("Palm St", "310", null, "Buttercup Creek", "Cedar Park", "TX", "78613"),
+                Observacoes = "Elderly customer, prefers to be reached on his landline: (555) 303-4455. His daughter (Camille) has a spare key in case he's not home."
             },
             new()
             {
-                Nome = "Padaria Pão Dourado",
-                Documento = "67.891.234/0001-56",
-                Telefone = "(11) 5566-7788",
-                Email = "paodourado@email.com",
-                Endereco = new Endereco("Av. Brigadeiro Faria Lima", "3400", "Loja 1", "Itaim Bibi", "São Paulo", "SP", "04538-132"),
-                Observacoes = "Atendimento antes das 7h ou após 20h, fora do horário de pico de clientes."
+                Nome = "Golden Crust Bakery",
+                Documento = "ACCT-100991",
+                Telefone = "(555) 566-7788",
+                Email = "orders@goldencrustbakery.com",
+                Endereco = new Endereco("Main St", "3400", "Suite 1", "Old Town", "Georgetown", "TX", "78628"),
+                Observacoes = "Service before 7am or after 8pm only, outside customer rush hours."
             }
         };
 
@@ -93,11 +93,11 @@ public static class DataSeeder
 
         var tecnicos = new List<Tecnico>
         {
-            new() { Nome = "Carlos Eduardo Ferreira", Documento = "111.222.333-44", Telefone = "(11) 91111-2222", Email = "carlos.ferreira@fielddispatch.com.br" },
-            new() { Nome = "Juliana Aparecida Costa", Documento = "222.333.444-55", Telefone = "(11) 92222-3333", Email = "juliana.costa@fielddispatch.com.br" },
-            new() { Nome = "Anderson Luiz Pereira", Documento = "333.444.555-66", Telefone = "(11) 93333-4444", Email = "anderson.pereira@fielddispatch.com.br" },
-            new() { Nome = "Fernanda Ribeiro Alves", Documento = "444.555.666-77", Telefone = "(11) 94444-5555", Email = "fernanda.alves@fielddispatch.com.br" },
-            new() { Nome = "Bruno Henrique Santos", Documento = "555.666.777-88", Telefone = "(11) 95555-6666", Email = null, Ativo = false }
+            new() { Nome = "James Mitchell", Documento = "EMP-1001", Telefone = "(555) 111-2222", Email = "james.mitchell@fielddispatch.com" },
+            new() { Nome = "Ashley Turner", Documento = "EMP-1002", Telefone = "(555) 222-3333", Email = "ashley.turner@fielddispatch.com" },
+            new() { Nome = "Marcus Johnson", Documento = "EMP-1003", Telefone = "(555) 333-4444", Email = "marcus.johnson@fielddispatch.com" },
+            new() { Nome = "Emily Carter", Documento = "EMP-1004", Telefone = "(555) 444-5555", Email = "emily.carter@fielddispatch.com" },
+            new() { Nome = "Brian Walsh", Documento = "EMP-1005", Telefone = "(555) 555-6666", Email = null, Ativo = false }
         };
 
         await dbContext.Tecnicos.AddRangeAsync(tecnicos);
@@ -106,11 +106,11 @@ public static class DataSeeder
         var random = new Random(42);
         var descricoesPorTipo = new Dictionary<TipoServico, string[]>
         {
-            [TipoServico.Instalacao] = ["Instalação de central de alarme com 4 sensores de presença", "Instalação de kit CFTV com 4 câmeras e DVR", "Instalação de sensor de abertura em portão principal"],
-            [TipoServico.Manutencao] = ["Manutenção preventiva semestral da central de alarme", "Troca de baterias do sistema de backup", "Limpeza e ajuste de câmeras externas"],
-            [TipoServico.Reparo] = ["Sensor de presença disparando falso alarme", "Central de alarme não comunica com a monitora", "Câmera do corredor sem sinal de vídeo"],
-            [TipoServico.Vistoria] = ["Vistoria técnica solicitada pela seguradora", "Vistoria de funcionamento após queda de energia"],
-            [TipoServico.Desativacao] = ["Desativação de sistema por encerramento de contrato", "Remoção de equipamentos a pedido do cliente"]
+            [TipoServico.Instalacao] = ["Install 4-zone alarm panel with motion sensors", "Install 4-camera CCTV kit with DVR", "Install door contact sensor on the main gate"],
+            [TipoServico.Manutencao] = ["Semi-annual preventive maintenance on alarm panel", "Replace backup battery", "Clean and adjust outdoor cameras"],
+            [TipoServico.Reparo] = ["Motion sensor triggering false alarms", "Alarm panel not communicating with the monitoring center", "Hallway camera showing no video signal"],
+            [TipoServico.Vistoria] = ["Insurance-requested technical inspection", "Post-outage functionality check"],
+            [TipoServico.Desativacao] = ["System deactivation due to contract termination", "Equipment removal at customer's request"]
         };
 
         var ordens = new List<OrdemServico>();
@@ -134,13 +134,13 @@ public static class DataSeeder
                 CriadaEm = criadaEm
             };
 
-            // Distribui as OSs entre os estágios do fluxo para dar variedade ao painel de despacho e ao relatório.
+            // Spreads work orders across the flow's stages so the dispatch board and report have variety to show.
             var estagio = random.Next(0, 100);
             var tecnicosAtivos = tecnicos.Where(t => t.Ativo).ToList();
 
             if (estagio < 15)
             {
-                // Permanece Aberta, sem técnico.
+                // Stays Aberta (Open), unassigned.
             }
             else if (estagio < 30)
             {
@@ -168,7 +168,7 @@ public static class DataSeeder
                 ordem.IniciadaEm = ordem.AtribuidaEm.Value.AddHours(random.Next(1, 8));
                 ordem.Status = StatusOrdemServico.Concluida;
                 ordem.ConcluidaEm = ordem.IniciadaEm.Value.AddHours(random.Next(1, 6));
-                ordem.ObservacoesFechamento = "Serviço concluído sem intercorrências. Sistema testado e funcionando.";
+                ordem.ObservacoesFechamento = "Service completed without incident. System tested and working.";
             }
             else
             {

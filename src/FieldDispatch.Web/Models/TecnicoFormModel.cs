@@ -4,19 +4,19 @@ namespace FieldDispatch.Web.Models;
 
 public class TecnicoFormModel
 {
-    [Required(ErrorMessage = "Informe o nome do técnico.")]
+    [Required(ErrorMessage = "Enter the technician's name.")]
     [MaxLength(200)]
     public string Nome { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe o CPF.")]
+    [Required(ErrorMessage = "Enter the employee ID.")]
     [MaxLength(20)]
     public string Documento { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe um telefone de contato.")]
+    [Required(ErrorMessage = "Enter a contact phone number.")]
     [MaxLength(20)]
     public string Telefone { get; set; } = string.Empty;
 
-    [EmailAddress(ErrorMessage = "E-mail inválido.")]
+    [EmailAddress(ErrorMessage = "Invalid email address.")]
     [MaxLength(200)]
     public string? Email { get; set; }
 

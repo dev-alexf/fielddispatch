@@ -1,5 +1,5 @@
-@page "/clientes/novo"
-@page "/clientes/{Id:int}/editar"
+@page "/clients/new"
+@page "/clients/{Id:int}/edit"
 @rendermode InteractiveServer
 @using FieldDispatch.Domain.Entities
 @using FieldDispatch.Domain.ValueObjects
@@ -8,12 +8,12 @@
 @inject ClienteService ClienteService
 @inject NavigationManager Navigation
 
-<PageTitle>@(EhEdicao ? "Editar cliente" : "Novo cliente")</PageTitle>
+<PageTitle>@(EhEdicao ? "Edit Client" : "New Client")</PageTitle>
 
 <div class="app-header">
     <div>
-        <h1>@(EhEdicao ? "Editar cliente" : "Novo cliente")</h1>
-        <div class="app-header__subtitle">@(EhEdicao ? "Atualize os dados do cliente" : "Cadastre um novo cliente")</div>
+        <h1>@(EhEdicao ? "Edit Client" : "New Client")</h1>
+        <div class="app-header__subtitle">@(EhEdicao ? "Update the client's details" : "Register a new client")</div>
     </div>
 </div>
 
@@ -21,11 +21,11 @@
     <div class="card__body">
         @if (_carregando)
         {
-            <p class="section-note">Carregando...</p>
+            <p class="section-note">Loading...</p>
         }
         else if (_naoEncontrado)
         {
-            <div class="empty-state">Cliente não encontrado.</div>
+            <div class="empty-state">Client not found.</div>
         }
         else
         {
@@ -37,73 +37,73 @@
                     <div class="validation-summary">@_erro</div>
                 }
 
-                <h2>Dados do cliente</h2>
+                <h2>Client Details</h2>
                 <div class="form-grid">
                     <div class="form-field form-field--span2">
-                        <label>Nome / Razão social</label>
+                        <label>Name / Company</label>
                         <InputText @bind-Value="_model.Nome" />
                         <ValidationMessage For="() => _model.Nome" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>CPF / CNPJ</label>
+                        <label>Account Number</label>
                         <InputText @bind-Value="_model.Documento" />
                         <ValidationMessage For="() => _model.Documento" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>Telefone</label>
+                        <label>Phone</label>
                         <InputText @bind-Value="_model.Telefone" />
                         <ValidationMessage For="() => _model.Telefone" class="field-error" />
                     </div>
                     <div class="form-field form-field--span2">
-                        <label>E-mail</label>
+                        <label>Email</label>
                         <InputText @bind-Value="_model.Email" />
                         <ValidationMessage For="() => _model.Email" class="field-error" />
                     </div>
                 </div>
 
-                <h2>Endereço</h2>
+                <h2>Address</h2>
                 <div class="form-grid">
                     <div class="form-field">
-                        <label>Logradouro</label>
+                        <label>Street</label>
                         <InputText @bind-Value="_model.Logradouro" />
                         <ValidationMessage For="() => _model.Logradouro" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>Número</label>
+                        <label>Number</label>
                         <InputText @bind-Value="_model.Numero" />
                         <ValidationMessage For="() => _model.Numero" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>Complemento</label>
+                        <label>Apt/Suite</label>
                         <InputText @bind-Value="_model.Complemento" />
                     </div>
                     <div class="form-field">
-                        <label>Bairro</label>
+                        <label>Neighborhood</label>
                         <InputText @bind-Value="_model.Bairro" />
                         <ValidationMessage For="() => _model.Bairro" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>Cidade</label>
+                        <label>City</label>
                         <InputText @bind-Value="_model.Cidade" />
                         <ValidationMessage For="() => _model.Cidade" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>UF</label>
+                        <label>State</label>
                         <InputText @bind-Value="_model.Uf" maxlength="2" style="text-transform:uppercase;" />
                         <ValidationMessage For="() => _model.Uf" class="field-error" />
                     </div>
                     <div class="form-field">
-                        <label>CEP</label>
+                        <label>ZIP Code</label>
                         <InputText @bind-Value="_model.Cep" />
                         <ValidationMessage For="() => _model.Cep" class="field-error" />
                     </div>
                 </div>
 
-                <h2>Acesso ao local</h2>
+                <h2>Site Access</h2>
                 <div class="form-grid form-grid--single">
                     <div class="form-field">
-                        <label>Observações</label>
-                        <InputTextArea @bind-Value="_model.Observacoes" placeholder="Ex.: cachorro no quintal, senha do painel, contato alternativo..." />
+                        <label>Notes</label>
+                        <InputTextArea @bind-Value="_model.Observacoes" placeholder="E.g.: dog in the backyard, alarm panel code, alternate contact..." />
                     </div>
                 </div>
 
@@ -112,16 +112,16 @@
                     <div class="form-field">
                         <label style="display:flex; align-items:center; gap:8px; flex-direction:row;">
                             <InputCheckbox @bind-Value="_model.Ativo" />
-                            Cliente ativo
+                            Active client
                         </label>
                     </div>
                 }
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary" disabled="@_salvando">
-                        @(_salvando ? "Salvando..." : "Salvar")
+                        @(_salvando ? "Saving..." : "Save")
                     </button>
-                    <a href="clientes" class="btn btn--secondary">Cancelar</a>
+                    <a href="clients" class="btn btn--secondary">Cancel</a>
                 </div>
             </EditForm>
         }
@@ -216,11 +216,11 @@
                 await ClienteService.CreateAsync(cliente);
             }
 
-            Navigation.NavigateTo("clientes");
+            Navigation.NavigateTo("clients");
         }
         catch (Exception ex)
         {
-            _erro = "Não foi possível salvar o cliente. Verifique se o documento já não está cadastrado.";
+            _erro = "Couldn't save the client. Check whether that account number is already registered.";
             Console.Error.WriteLine(ex);
         }
         finally

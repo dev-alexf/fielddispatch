@@ -4,46 +4,46 @@ namespace FieldDispatch.Web.Models;
 
 public class ClienteFormModel
 {
-    [Required(ErrorMessage = "Informe o nome ou razão social.")]
+    [Required(ErrorMessage = "Enter the name or company.")]
     [MaxLength(200)]
     public string Nome { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe o CPF ou CNPJ.")]
+    [Required(ErrorMessage = "Enter the account number.")]
     [MaxLength(20)]
     public string Documento { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe um telefone de contato.")]
+    [Required(ErrorMessage = "Enter a contact phone number.")]
     [MaxLength(20)]
     public string Telefone { get; set; } = string.Empty;
 
-    [EmailAddress(ErrorMessage = "E-mail inválido.")]
+    [EmailAddress(ErrorMessage = "Invalid email address.")]
     [MaxLength(200)]
     public string? Email { get; set; }
 
-    [Required(ErrorMessage = "Informe o logradouro.")]
+    [Required(ErrorMessage = "Enter the street.")]
     [MaxLength(200)]
     public string Logradouro { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe o número.")]
+    [Required(ErrorMessage = "Enter the number.")]
     [MaxLength(20)]
     public string Numero { get; set; } = string.Empty;
 
     [MaxLength(100)]
     public string? Complemento { get; set; }
 
-    [Required(ErrorMessage = "Informe o bairro.")]
+    [Required(ErrorMessage = "Enter the neighborhood.")]
     [MaxLength(100)]
     public string Bairro { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe a cidade.")]
+    [Required(ErrorMessage = "Enter the city.")]
     [MaxLength(100)]
     public string Cidade { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe a UF.")]
-    [MaxLength(2, ErrorMessage = "Use a sigla da UF (2 letras).")]
+    [Required(ErrorMessage = "Enter the state.")]
+    [MaxLength(2, ErrorMessage = "Use the 2-letter state code.")]
     public string Uf { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Informe o CEP.")]
+    [Required(ErrorMessage = "Enter the ZIP code.")]
     [MaxLength(9)]
     public string Cep { get; set; } = string.Empty;
 

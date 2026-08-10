@@ -1,5 +1,5 @@
-@page "/ordens-servico/nova"
-@page "/ordens-servico/{Id:int}/editar"
+@page "/work-orders/new"
+@page "/work-orders/{Id:int}/edit"
 @rendermode InteractiveServer
 @using FieldDispatch.Domain.Entities
 @using FieldDispatch.Domain.Enums
@@ -9,12 +9,12 @@
 @inject ClienteService ClienteService
 @inject NavigationManager Navigation
 
-<PageTitle>@(EhEdicao ? "Editar OS" : "Nova ordem de serviço")</PageTitle>
+<PageTitle>@(EhEdicao ? "Edit Work Order" : "New Work Order")</PageTitle>
 
 <div class="app-header">
     <div>
-        <h1>@(EhEdicao ? $"Editar {_ordemExistente?.Numero}" : "Nova ordem de serviço")</h1>
-        <div class="app-header__subtitle">@(EhEdicao ? "Atualize o tipo, prioridade ou descrição do serviço" : "Abra uma nova ordem de serviço para um cliente")</div>
+        <h1>@(EhEdicao ? $"Edit {_ordemExistente?.Numero}" : "New Work Order")</h1>
+        <div class="app-header__subtitle">@(EhEdicao ? "Update the service type, priority, or description" : "Open a new work order for a client")</div>
     </div>
 </div>
 
@@ -22,16 +22,16 @@
     <div class="card__body">
         @if (_carregando)
         {
-            <p class="section-note">Carregando...</p>
+            <p class="section-note">Loading...</p>
         }
         else if (_naoEncontrado)
         {
-            <div class="empty-state">Ordem de serviço não encontrada.</div>
+            <div class="empty-state">Work order not found.</div>
         }
         else if (_naoEditavel)
         {
             <div class="empty-state">
-                Esta OS está <strong>@_ordemExistente!.Status.Rotulo()</strong> e não pode mais ser editada.
+                This work order is <strong>@_ordemExistente!.Status.Rotulo()</strong> and can no longer be edited.
             </div>
         }
         else
@@ -46,7 +46,7 @@
 
                 <div class="form-grid form-grid--single">
                     <div class="form-field">
-                        <label>Cliente</label>
+                        <label>Client</label>
                         @if (EhEdicao)
                         {
                             <input value="@_ordemExistente!.Cliente.Nome" disabled />
@@ -54,7 +54,7 @@
                         else
                         {
                             <InputSelect @bind-Value="_model.ClienteId">
-                                <option value="0">Selecione um cliente...</option>
+                                <option value="0">Select a client...</option>
                                 @foreach (var cliente in _clientes)
                                 {
                                     <option value="@cliente.Id">@cliente.Nome</option>
@@ -67,7 +67,7 @@
 
                 <div class="form-grid">
                     <div class="form-field">
-                        <label>Tipo de serviço</label>
+                        <label>Service Type</label>
                         <InputSelect @bind-Value="_model.Tipo">
                             @foreach (var tipo in Enum.GetValues<TipoServico>())
                             {
@@ -76,7 +76,7 @@
                         </InputSelect>
                     </div>
                     <div class="form-field">
-                        <label>Prioridade</label>
+                        <label>Priority</label>
                         <InputSelect @bind-Value="_model.Prioridade">
                             @foreach (var prioridade in Enum.GetValues<Prioridade>())
                             {
@@ -88,17 +88,17 @@
 
                 <div class="form-grid form-grid--single">
                     <div class="form-field">
-                        <label>Descrição</label>
-                        <InputTextArea @bind-Value="_model.Descricao" placeholder="Descreva o serviço solicitado..." />
+                        <label>Description</label>
+                        <InputTextArea @bind-Value="_model.Descricao" placeholder="Describe the requested service..." />
                         <ValidationMessage For="() => _model.Descricao" class="field-error" />
                     </div>
                 </div>
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn--primary" disabled="@_salvando">
-                        @(_salvando ? "Salvando..." : "Salvar")
+                        @(_salvando ? "Saving..." : "Save")
                     </button>
-                    <a href="ordens-servico" class="btn btn--secondary">Cancelar</a>
+                    <a href="work-orders" class="btn btn--secondary">Cancel</a>
                 </div>
             </EditForm>
         }
@@ -169,18 +169,18 @@
             {
                 if (_model.ClienteId <= 0)
                 {
-                    _erro = "Selecione um cliente.";
+                    _erro = "Select a client.";
                     return;
                 }
 
                 await OrdemServicoService.CreateAsync(_model.ClienteId, _model.Tipo, _model.Prioridade, _model.Descricao);
             }
 
-            Navigation.NavigateTo("ordens-servico");
+            Navigation.NavigateTo("work-orders");
         }
         catch (Exception ex)
         {
-            _erro = "Não foi possível salvar a ordem de serviço.";
+            _erro = "Couldn't save the work order.";
             Console.Error.WriteLine(ex);
         }
         finally

@@ -1,14 +1,14 @@
-@page "/relatorio"
+@page "/report"
 @rendermode InteractiveServer
 @using FieldDispatch.Infrastructure.Services
 @inject OrdemServicoService OrdemServicoService
 
-<PageTitle>Relatório</PageTitle>
+<PageTitle>Report</PageTitle>
 
 <div class="app-header">
     <div>
-        <h1>Desempenho por Técnico</h1>
-        <div class="app-header__subtitle">Tempo médio de resposta e de execução, considerando apenas OSs concluídas</div>
+        <h1>Technician Performance</h1>
+        <div class="app-header__subtitle">Average response and execution time, completed work orders only</div>
     </div>
 </div>
 
@@ -16,25 +16,25 @@
     <div class="card__body">
         @if (_desempenho is null)
         {
-            <p class="section-note">Carregando...</p>
+            <p class="section-note">Loading...</p>
         }
         else if (_desempenho.Count == 0)
         {
-            <div class="empty-state">Ainda não há ordens de serviço concluídas para gerar o relatório.</div>
+            <div class="empty-state">No completed work orders yet to generate the report.</div>
         }
         else
         {
             <p class="section-note">
-                Tempo de resposta: intervalo entre a atribuição da OS e o início do atendimento pelo técnico.
-                Tempo de execução: intervalo entre o início do atendimento e a conclusão.
+                Response time: the interval between assigning the work order and the technician starting it.
+                Execution time: the interval between starting the work order and completing it.
             </p>
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Técnico</th>
-                        <th>OSs concluídas</th>
-                        <th>Tempo médio de resposta</th>
-                        <th>Tempo médio de execução</th>
+                        <th>Technician</th>
+                        <th>Completed Orders</th>
+                        <th>Avg. Response Time</th>
+                        <th>Avg. Execution Time</th>
                     </tr>
                 </thead>
                 <tbody>
