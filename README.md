@@ -2,7 +2,7 @@
 
 A dispatch and work-order system for alarm monitoring and security companies.
 
-**[Live demo](#) — link coming soon**
+**[Live demo](https://fielddispatch-production.up.railway.app)**
 
 ## The problem
 
