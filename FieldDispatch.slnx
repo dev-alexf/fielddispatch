@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FieldDispatch.Domain/FieldDispatch.Domain.csproj" />
+    <Project Path="src/FieldDispatch.Infrastructure/FieldDispatch.Infrastructure.csproj" />
+    <Project Path="src/FieldDispatch.Web/FieldDispatch.Web.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fielddispatch-web",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/FieldDispatch.Web", "--launch-profile", "http"],
+      "port": 5036
+    }
+  ]
+}
