@@ -169,7 +169,7 @@ public class OrdemServicoService(IDbContextFactory<FieldDispatchDbContext> dbCon
     private static async Task<string> GerarProximoNumeroAsync(FieldDispatchDbContext db)
     {
         var ano = DateTime.UtcNow.Year;
-        var prefixo = $"OS-{ano}-";
+        var prefixo = $"WO-{ano}-";
 
         var quantidadeNoAno = await db.OrdensServico.CountAsync(o => o.Numero.StartsWith(prefixo));
         return $"{prefixo}{quantidadeNoAno + 1:D4}";

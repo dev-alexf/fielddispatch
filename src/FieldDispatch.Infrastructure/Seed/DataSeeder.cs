@@ -126,7 +126,7 @@ public static class DataSeeder
 
             var ordem = new OrdemServico
             {
-                Numero = $"OS-{DateTime.UtcNow.Year}-{contador++:D4}",
+                Numero = $"WO-{DateTime.UtcNow.Year}-{contador++:D4}",
                 Cliente = cliente,
                 Tipo = tipo,
                 Prioridade = prioridade,
