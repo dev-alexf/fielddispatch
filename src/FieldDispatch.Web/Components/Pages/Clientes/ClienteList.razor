@@ -19,8 +19,7 @@
     <div class="card__body">
         <div class="toolbar">
             <div class="toolbar__filters">
-                <input type="search" placeholder="Buscar por nome ou documento..."
-                       value="@_busca" @oninput="OnBuscaChanged" />
+                <DebouncedSearchBox Placeholder="Buscar por nome ou documento..." @bind-Value="_busca" OnSearch="CarregarAsync" />
             </div>
         </div>
 
@@ -88,30 +87,18 @@
     </div>
 </div>
 
-@if (_clienteParaExcluir is not null)
-{
-    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
-        <div class="card" style="width:380px;">
-            <div class="card__body">
-                <h3>Excluir cliente</h3>
-                <p class="section-note">
-                    Tem certeza que deseja excluir <strong>@_clienteParaExcluir.Nome</strong>? Esta ação não pode ser desfeita.
-                </p>
-                <div class="form-actions">
-                    <button class="btn btn--danger" @onclick="ExcluirConfirmado">Excluir</button>
-                    <button class="btn btn--secondary" @onclick="() => _clienteParaExcluir = null">Cancelar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-}
+<ConfirmDialog Show="_clienteParaExcluir is not null" Title="Excluir cliente" ConfirmText="Excluir"
+               OnConfirm="ExcluirConfirmado" OnCancel="() => _clienteParaExcluir = null">
+    <p class="section-note">
+        Tem certeza que deseja excluir <strong>@_clienteParaExcluir?.Nome</strong>? Esta ação não pode ser desfeita.
+    </p>
+</ConfirmDialog>
 
 @code {
     private List<Cliente>? _clientes;
     private string _busca = string.Empty;
     private Cliente? _clienteParaExcluir;
     private string? _erroExclusao;
-    private CancellationTokenSource? _debounce;
 
     protected override async Task OnInitializedAsync()
     {
@@ -121,28 +108,6 @@
     private async Task CarregarAsync()
     {
         _clientes = await ClienteService.ListAsync(_busca);
-    }
-
-    private void OnBuscaChanged(ChangeEventArgs e)
-    {
-        _busca = e.Value?.ToString() ?? string.Empty;
-        _debounce?.Cancel();
-        _debounce = new CancellationTokenSource();
-        var token = _debounce.Token;
-
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await Task.Delay(300, token);
-                await InvokeAsync(async () =>
-                {
-                    await CarregarAsync();
-                    StateHasChanged();
-                });
-            }
-            catch (TaskCanceledException) { }
-        }, token);
     }
 
     private void ConfirmarExclusao(Cliente cliente)

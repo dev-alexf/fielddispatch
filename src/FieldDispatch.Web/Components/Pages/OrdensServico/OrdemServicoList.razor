@@ -19,8 +19,7 @@
     <div class="card__body">
         <div class="toolbar">
             <div class="toolbar__filters">
-                <input type="search" placeholder="Buscar por número ou cliente..."
-                       value="@_busca" @oninput="OnBuscaChanged" />
+                <DebouncedSearchBox Placeholder="Buscar por número ou cliente..." @bind-Value="_busca" OnSearch="CarregarAsync" />
 
                 <select @onchange="OnStatusChanged">
                     <option value="">Todos os status</option>
@@ -100,23 +99,12 @@
     </div>
 </div>
 
-@if (_ordemParaCancelar is not null)
-{
-    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
-        <div class="card" style="width:400px;">
-            <div class="card__body">
-                <h3>Cancelar ordem de serviço</h3>
-                <p class="section-note">
-                    Tem certeza que deseja cancelar a <strong>@_ordemParaCancelar.Numero</strong> (@_ordemParaCancelar.Cliente.Nome)? Esta ação não pode ser desfeita.
-                </p>
-                <div class="form-actions">
-                    <button class="btn btn--danger" @onclick="CancelarConfirmado">Cancelar OS</button>
-                    <button class="btn btn--secondary" @onclick="() => _ordemParaCancelar = null">Voltar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-}
+<ConfirmDialog Show="_ordemParaCancelar is not null" Title="Cancelar ordem de serviço" ConfirmText="Cancelar OS" CancelText="Voltar" Width="400px"
+               OnConfirm="CancelarConfirmado" OnCancel="() => _ordemParaCancelar = null">
+    <p class="section-note">
+        Tem certeza que deseja cancelar a <strong>@_ordemParaCancelar?.Numero</strong> (@_ordemParaCancelar?.Cliente.Nome)? Esta ação não pode ser desfeita.
+    </p>
+</ConfirmDialog>
 
 @code {
     private List<OrdemServico>? _ordens;
@@ -125,7 +113,6 @@
     private TipoServico? _tipoFiltro;
     private Prioridade? _prioridadeFiltro;
     private OrdemServico? _ordemParaCancelar;
-    private CancellationTokenSource? _debounce;
 
     protected override async Task OnInitializedAsync()
     {
@@ -136,28 +123,6 @@
     {
         var filtro = new OrdemServicoFiltro(_busca, _statusFiltro, _tipoFiltro, _prioridadeFiltro);
         _ordens = await OrdemServicoService.ListAsync(filtro);
-    }
-
-    private void OnBuscaChanged(ChangeEventArgs e)
-    {
-        _busca = e.Value?.ToString() ?? string.Empty;
-        _debounce?.Cancel();
-        _debounce = new CancellationTokenSource();
-        var token = _debounce.Token;
-
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await Task.Delay(300, token);
-                await InvokeAsync(async () =>
-                {
-                    await CarregarAsync();
-                    StateHasChanged();
-                });
-            }
-            catch (TaskCanceledException) { }
-        }, token);
     }
 
     private async Task OnStatusChanged(ChangeEventArgs e)

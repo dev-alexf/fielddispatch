@@ -101,43 +101,22 @@
     </div>
 </div>
 
-@if (_linhaConcluindo is not null)
-{
-    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
-        <div class="card" style="width:440px;">
-            <div class="card__body">
-                <h3>Concluir @_linhaConcluindo.Ordem.Numero</h3>
-                <p class="section-note">@_linhaConcluindo.Ordem.Cliente.Nome</p>
-                <div class="form-field">
-                    <label>Observações de fechamento (opcional)</label>
-                    <textarea @bind="_observacoesFechamento" placeholder="Ex.: sistema testado e funcionando..."></textarea>
-                </div>
-                <div class="form-actions">
-                    <button class="btn btn--primary" @onclick="ConfirmarConclusaoAsync">Confirmar conclusão</button>
-                    <button class="btn btn--secondary" @onclick="() => _linhaConcluindo = null">Voltar</button>
-                </div>
-            </div>
-        </div>
+<ConfirmDialog Show="_linhaConcluindo is not null" Title="@($"Concluir {_linhaConcluindo?.Ordem.Numero}")"
+               ConfirmText="Confirmar conclusão" CancelText="Voltar" ConfirmButtonClass="btn--primary" Width="440px"
+               OnConfirm="ConfirmarConclusaoAsync" OnCancel="() => _linhaConcluindo = null">
+    <p class="section-note">@_linhaConcluindo?.Ordem.Cliente.Nome</p>
+    <div class="form-field">
+        <label>Observações de fechamento (opcional)</label>
+        <textarea @bind="_observacoesFechamento" placeholder="Ex.: sistema testado e funcionando..."></textarea>
     </div>
-}
+</ConfirmDialog>
 
-@if (_linhaCancelando is not null)
-{
-    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
-        <div class="card" style="width:400px;">
-            <div class="card__body">
-                <h3>Cancelar ordem de serviço</h3>
-                <p class="section-note">
-                    Tem certeza que deseja cancelar a <strong>@_linhaCancelando.Ordem.Numero</strong> (@_linhaCancelando.Ordem.Cliente.Nome)? Esta ação não pode ser desfeita.
-                </p>
-                <div class="form-actions">
-                    <button class="btn btn--danger" @onclick="ConfirmarCancelamentoAsync">Cancelar OS</button>
-                    <button class="btn btn--secondary" @onclick="() => _linhaCancelando = null">Voltar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-}
+<ConfirmDialog Show="_linhaCancelando is not null" Title="Cancelar ordem de serviço" ConfirmText="Cancelar OS" CancelText="Voltar" Width="400px"
+               OnConfirm="ConfirmarCancelamentoAsync" OnCancel="() => _linhaCancelando = null">
+    <p class="section-note">
+        Tem certeza que deseja cancelar a <strong>@_linhaCancelando?.Ordem.Numero</strong> (@_linhaCancelando?.Ordem.Cliente.Nome)? Esta ação não pode ser desfeita.
+    </p>
+</ConfirmDialog>
 
 @code {
     private class LinhaDespacho

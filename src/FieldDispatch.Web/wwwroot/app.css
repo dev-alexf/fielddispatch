@@ -485,6 +485,16 @@ p {
 
 /* ---------- Misc ---------- */
 
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 18, 28, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
 .section-note {
     color: var(--color-text-muted);
     font-size: 12.5px;
