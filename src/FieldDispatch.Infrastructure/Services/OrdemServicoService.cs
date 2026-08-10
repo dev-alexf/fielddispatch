@@ -90,6 +90,52 @@ public class OrdemServicoService(IDbContextFactory<FieldDispatchDbContext> dbCon
         await db.SaveChangesAsync();
     }
 
+    /// <summary>Lista as OSs que ainda demandam ação do despacho (todos os status exceto Concluída e Cancelada).</summary>
+    public async Task<List<OrdemServico>> ListAbertasAsync()
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync();
+
+        var ordens = await db.OrdensServico
+            .AsNoTracking()
+            .Include(o => o.Cliente)
+            .Include(o => o.Tecnico)
+            .Where(o => o.Status != StatusOrdemServico.Concluida && o.Status != StatusOrdemServico.Cancelada)
+            .ToListAsync();
+
+        // Ordenado em memória: Prioridade é persistida como string (mais legível no banco),
+        // então ORDER BY no SQL seguiria ordem alfabética em vez da severidade real do enum.
+        return [.. ordens
+            .OrderByDescending(o => o.Prioridade)
+            .ThenBy(o => o.CriadaEm)];
+    }
+
+    public async Task AtribuirTecnicoAsync(int ordemId, int tecnicoId)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync();
+        var ordem = await db.OrdensServico.FindAsync(ordemId) ?? throw new InvalidOperationException("Ordem de serviço não encontrada.");
+
+        ordem.AtribuirTecnico(tecnicoId);
+        await db.SaveChangesAsync();
+    }
+
+    public async Task IniciarAtendimentoAsync(int ordemId)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync();
+        var ordem = await db.OrdensServico.FindAsync(ordemId) ?? throw new InvalidOperationException("Ordem de serviço não encontrada.");
+
+        ordem.IniciarAtendimento();
+        await db.SaveChangesAsync();
+    }
+
+    public async Task ConcluirAsync(int ordemId, string? observacoesFechamento)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync();
+        var ordem = await db.OrdensServico.FindAsync(ordemId) ?? throw new InvalidOperationException("Ordem de serviço não encontrada.");
+
+        ordem.Concluir(observacoesFechamento);
+        await db.SaveChangesAsync();
+    }
+
     private static async Task<string> GerarProximoNumeroAsync(FieldDispatchDbContext db)
     {
         var ano = DateTime.UtcNow.Year;

@@ -1,0 +1,235 @@
+@page "/despacho"
+@rendermode InteractiveServer
+@using FieldDispatch.Domain.Entities
+@using FieldDispatch.Domain.Enums
+@using FieldDispatch.Infrastructure.Services
+@inject OrdemServicoService OrdemServicoService
+@inject TecnicoService TecnicoService
+
+<PageTitle>Despacho</PageTitle>
+
+<div class="app-header">
+    <div>
+        <h1>Painel de Despacho</h1>
+        <div class="app-header__subtitle">@(_linhas?.Count ?? 0) ordem(ns) em aberto, ordenadas por prioridade</div>
+    </div>
+</div>
+
+@if (_erro is not null)
+{
+    <div class="validation-summary">@_erro</div>
+}
+
+<div class="card">
+    <div class="card__body">
+        @if (_linhas is null)
+        {
+            <p class="section-note">Carregando...</p>
+        }
+        else if (_linhas.Count == 0)
+        {
+            <div class="empty-state">Nenhuma ordem de serviço em aberto. Tudo despachado! 🎉</div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Prioridade</th>
+                        <th>Número</th>
+                        <th>Cliente</th>
+                        <th>Tipo</th>
+                        <th>Status</th>
+                        <th>Técnico</th>
+                        <th class="col-actions">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var linha in _linhas)
+                    {
+                        var ordem = linha.Ordem;
+                        <tr>
+                            <td><span class="priority-tag @ordem.Prioridade.CssClass()">@ordem.Prioridade.Rotulo()</span></td>
+                            <td class="cell-mono">@ordem.Numero</td>
+                            <td>
+                                <div class="stack">
+                                    <strong>@ordem.Cliente.Nome</strong>
+                                    <span>@ordem.Cliente.Endereco.Cidade/@ordem.Cliente.Endereco.Uf</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(ordem.Cliente.Observacoes))
+                                {
+                                    <details>
+                                        <summary style="cursor:pointer; font-size:11.5px; color:var(--color-primary); font-weight:600;">Acesso ao local</summary>
+                                        <p style="font-size:12px; color:var(--color-text-muted); margin:4px 0 0; max-width:260px;">@ordem.Cliente.Observacoes</p>
+                                    </details>
+                                }
+                            </td>
+                            <td class="cell-muted">@ordem.Tipo.Rotulo()</td>
+                            <td><span class="badge @ordem.Status.CssClass()">@ordem.Status.Rotulo()</span></td>
+                            <td class="cell-muted">@(ordem.Tecnico?.Nome ?? "—")</td>
+                            <td class="col-actions">
+                                <div style="display:flex; align-items:center; gap:6px; justify-content:flex-end;">
+                                    @switch (ordem.Status)
+                                    {
+                                        case StatusOrdemServico.Aberta:
+                                            <select @bind="linha.TecnicoSelecionadoId" style="font-size:12.5px; padding:5px 8px; border:1px solid var(--color-border); border-radius:4px;">
+                                                <option value="0">Selecionar técnico...</option>
+                                                @foreach (var tecnico in _tecnicosAtivos)
+                                                {
+                                                    <option value="@tecnico.Id">@tecnico.Nome</option>
+                                                }
+                                            </select>
+                                            <button class="btn btn--primary btn--sm" disabled="@(linha.TecnicoSelecionadoId == 0)" @onclick="() => AtribuirAsync(linha)">Atribuir</button>
+                                            break;
+
+                                        case StatusOrdemServico.Atribuida:
+                                            <button class="btn btn--primary btn--sm" @onclick="() => IniciarAsync(linha)">Iniciar atendimento</button>
+                                            break;
+
+                                        case StatusOrdemServico.EmAndamento:
+                                            <button class="btn btn--primary btn--sm" @onclick="() => AbrirConclusao(linha)">Concluir</button>
+                                            break;
+                                    }
+                                    <button class="btn btn--secondary btn--sm" @onclick="() => AbrirCancelamento(linha)">Cancelar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@if (_linhaConcluindo is not null)
+{
+    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
+        <div class="card" style="width:440px;">
+            <div class="card__body">
+                <h3>Concluir @_linhaConcluindo.Ordem.Numero</h3>
+                <p class="section-note">@_linhaConcluindo.Ordem.Cliente.Nome</p>
+                <div class="form-field">
+                    <label>Observações de fechamento (opcional)</label>
+                    <textarea @bind="_observacoesFechamento" placeholder="Ex.: sistema testado e funcionando..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn--primary" @onclick="ConfirmarConclusaoAsync">Confirmar conclusão</button>
+                    <button class="btn btn--secondary" @onclick="() => _linhaConcluindo = null">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_linhaCancelando is not null)
+{
+    <div style="position:fixed; inset:0; background:rgba(15,18,28,0.45); display:flex; align-items:center; justify-content:center; z-index:100;">
+        <div class="card" style="width:400px;">
+            <div class="card__body">
+                <h3>Cancelar ordem de serviço</h3>
+                <p class="section-note">
+                    Tem certeza que deseja cancelar a <strong>@_linhaCancelando.Ordem.Numero</strong> (@_linhaCancelando.Ordem.Cliente.Nome)? Esta ação não pode ser desfeita.
+                </p>
+                <div class="form-actions">
+                    <button class="btn btn--danger" @onclick="ConfirmarCancelamentoAsync">Cancelar OS</button>
+                    <button class="btn btn--secondary" @onclick="() => _linhaCancelando = null">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private class LinhaDespacho
+    {
+        public required OrdemServico Ordem { get; init; }
+        public int TecnicoSelecionadoId { get; set; }
+    }
+
+    private List<LinhaDespacho>? _linhas;
+    private List<Tecnico> _tecnicosAtivos = [];
+    private LinhaDespacho? _linhaConcluindo;
+    private LinhaDespacho? _linhaCancelando;
+    private string? _observacoesFechamento;
+    private string? _erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _tecnicosAtivos = await TecnicoService.ListAtivosAsync();
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        var ordens = await OrdemServicoService.ListAbertasAsync();
+        _linhas = ordens.Select(o => new LinhaDespacho { Ordem = o }).ToList();
+    }
+
+    private async Task AtribuirAsync(LinhaDespacho linha)
+    {
+        _erro = null;
+        try
+        {
+            await OrdemServicoService.AtribuirTecnicoAsync(linha.Ordem.Id, linha.TecnicoSelecionadoId);
+            await CarregarAsync();
+        }
+        catch (Exception ex)
+        {
+            _erro = "Não foi possível atribuir o técnico a esta OS.";
+            Console.Error.WriteLine(ex);
+        }
+    }
+
+    private async Task IniciarAsync(LinhaDespacho linha)
+    {
+        _erro = null;
+        try
+        {
+            await OrdemServicoService.IniciarAtendimentoAsync(linha.Ordem.Id);
+            await CarregarAsync();
+        }
+        catch (Exception ex)
+        {
+            _erro = "Não foi possível iniciar o atendimento desta OS.";
+            Console.Error.WriteLine(ex);
+        }
+    }
+
+    private void AbrirConclusao(LinhaDespacho linha)
+    {
+        _observacoesFechamento = null;
+        _linhaConcluindo = linha;
+    }
+
+    private async Task ConfirmarConclusaoAsync()
+    {
+        if (_linhaConcluindo is null) return;
+
+        _erro = null;
+        try
+        {
+            await OrdemServicoService.ConcluirAsync(_linhaConcluindo.Ordem.Id, _observacoesFechamento);
+            _linhaConcluindo = null;
+            await CarregarAsync();
+        }
+        catch (Exception ex)
+        {
+            _erro = "Não foi possível concluir esta OS.";
+            Console.Error.WriteLine(ex);
+        }
+    }
+
+    private void AbrirCancelamento(LinhaDespacho linha)
+    {
+        _linhaCancelando = linha;
+    }
+
+    private async Task ConfirmarCancelamentoAsync()
+    {
+        if (_linhaCancelando is null) return;
+
+        await OrdemServicoService.CancelarAsync(_linhaCancelando.Ordem.Id);
+        _linhaCancelando = null;
+        await CarregarAsync();
+    }
+}
